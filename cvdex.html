@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MNQ Intraday Playbook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c0f;
+    --bg2: #0f1217;
+    --bg3: #141820;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.13);
+    --text: #c8cdd6;
+    --text2: #7a8394;
+    --text3: #4a5060;
+    --accent: #00d4aa;
+    --accent2: #0099ff;
+    --warn: #ff6b35;
+    --danger: #ff3d5a;
+    --green: #00d4aa;
+    --red: #ff3d5a;
+    --amber: #f5a623;
+    --purple: #9b7ff4;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'IBM Plex Sans', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    border-bottom: 1px solid var(--border2);
+    padding: 28px 40px 24px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 100;
+  }
+  .header-left { }
+  .header-tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .header-title {
+    font-family: var(--mono);
+    font-size: 22px;
+    font-weight: 600;
+    color: #fff;
+    letter-spacing: -0.02em;
+  }
+  .header-sub {
+    font-size: 12px;
+    color: var(--text2);
+    margin-top: 2px;
+    font-family: var(--mono);
+  }
+  .nav-pills {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .nav-pill {
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 5px 10px;
+    border: 1px solid var(--border2);
+    border-radius: 3px;
+    cursor: pointer;
+    color: var(--text2);
+    background: transparent;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: all 0.15s;
+  }
+  .nav-pill:hover, .nav-pill.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(0,212,170,0.06);
+  }
+
+  /* LAYOUT */
+  .main { max-width: 1100px; margin: 0 auto; padding: 40px 40px 80px; }
+
+  /* SECTION */
+  .section { margin-bottom: 60px; scroll-margin-top: 80px; }
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 24px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-num {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: 0.12em;
+    background: rgba(0,212,170,0.08);
+    border: 1px solid rgba(0,212,170,0.2);
+    padding: 3px 7px;
+    border-radius: 2px;
+  }
+  .section-title {
+    font-family: var(--mono);
+    font-size: 15px;
+    font-weight: 600;
+    color: #fff;
+    letter-spacing: -0.01em;
+  }
+  .section-desc {
+    font-size: 12px;
+    color: var(--text2);
+    margin-left: auto;
+    font-family: var(--mono);
+  }
+
+  /* CARDS */
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 20px 22px;
+    margin-bottom: 12px;
+  }
+  .card:hover { border-color: var(--border2); }
+  .card-title {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: #fff;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-title .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  /* GRID */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+
+  /* CHECKLIST */
+  .checklist { list-style: none; }
+  .checklist li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .checklist li:last-child { border-bottom: none; }
+  .check-box {
+    width: 16px; height: 16px;
+    border: 1px solid var(--border2);
+    border-radius: 2px;
+    flex-shrink: 0;
+    margin-top: 2px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+  }
+  .check-box.checked {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .check-box.checked::after {
+    content: '✓';
+    font-size: 10px;
+    color: #000;
+    font-weight: 700;
+  }
+  .check-label { flex: 1; color: var(--text); }
+  .check-label.checked { color: var(--text3); text-decoration: line-through; }
+  .check-sub {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text2);
+    margin-top: 3px;
+  }
+  .check-tag {
+    font-family: var(--mono);
+    font-size: 9px;
+    padding: 2px 6px;
+    border-radius: 2px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .tag-gex { background: rgba(0,212,170,0.12); color: var(--accent); border: 1px solid rgba(0,212,170,0.2); }
+  .tag-vex { background: rgba(0,153,255,0.12); color: var(--accent2); border: 1px solid rgba(0,153,255,0.2); }
+  .tag-cvd { background: rgba(245,166,35,0.12); color: var(--amber); border: 1px solid rgba(245,166,35,0.2); }
+  .tag-chex { background: rgba(155,127,244,0.12); color: var(--purple); border: 1px solid rgba(155,127,244,0.2); }
+  .tag-kill { background: rgba(255,61,90,0.12); color: var(--danger); border: 1px solid rgba(255,61,90,0.2); }
+  .tag-price { background: rgba(255,255,255,0.05); color: var(--text2); border: 1px solid var(--border2); }
+
+  /* RULE BLOCK */
+  .rule-block {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 6px 6px 0;
+    padding: 16px 18px;
+    margin-bottom: 10px;
+    font-size: 13px;
+  }
+  .rule-block.warn { border-left-color: var(--warn); }
+  .rule-block.danger { border-left-color: var(--danger); }
+  .rule-block.info { border-left-color: var(--accent2); }
+  .rule-block.purple { border-left-color: var(--purple); }
+  .rule-title {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    color: var(--accent);
+  }
+  .rule-block.warn .rule-title { color: var(--warn); }
+  .rule-block.danger .rule-title { color: var(--danger); }
+  .rule-block.info .rule-title { color: var(--accent2); }
+  .rule-block.purple .rule-title { color: var(--purple); }
+
+  /* SETUP CARD */
+  .setup {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .setup-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 20px;
+    background: var(--bg3);
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+  }
+  .setup-header:hover { background: rgba(255,255,255,0.02); }
+  .setup-badge {
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 2px;
+  }
+  .badge-fade { background: rgba(255,107,53,0.15); color: var(--warn); border: 1px solid rgba(255,107,53,0.25); }
+  .badge-break { background: rgba(0,153,255,0.15); color: var(--accent2); border: 1px solid rgba(0,153,255,0.25); }
+  .badge-pin { background: rgba(0,212,170,0.15); color: var(--accent); border: 1px solid rgba(0,212,170,0.25); }
+  .badge-event { background: rgba(155,127,244,0.15); color: var(--purple); border: 1px solid rgba(155,127,244,0.25); }
+  .setup-name {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 600;
+    color: #fff;
+    flex: 1;
+  }
+  .setup-toggle {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text2);
+    transition: transform 0.2s;
+  }
+  .setup-toggle.open { transform: rotate(180deg); }
+  .setup-body {
+    padding: 20px;
+    display: none;
+  }
+  .setup-body.open { display: block; }
+
+  /* ENTRY GRID */
+  .entry-grid {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    gap: 0;
+    margin-bottom: 14px;
+  }
+  .entry-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text2);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 8px 12px 8px 0;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    padding-top: 10px;
+  }
+  .entry-val {
+    font-size: 13px;
+    color: var(--text);
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .entry-grid .entry-label:last-of-type,
+  .entry-grid .entry-val:last-of-type { border-bottom: none; }
+
+  /* MATRIX TABLE */
+  .matrix {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--mono);
+    font-size: 12px;
+    margin-bottom: 8px;
+  }
+  .matrix th {
+    background: var(--bg3);
+    color: var(--text2);
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 8px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border2);
+    font-weight: 500;
+  }
+  .matrix td {
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .matrix tr:last-child td { border-bottom: none; }
+  .matrix tr:hover td { background: rgba(255,255,255,0.015); }
+  .val-green { color: var(--green); font-weight: 500; }
+  .val-red { color: var(--red); font-weight: 500; }
+  .val-amber { color: var(--amber); font-weight: 500; }
+  .val-purple { color: var(--purple); font-weight: 500; }
+  .val-blue { color: var(--accent2); font-weight: 500; }
+
+  /* INLINE CODE */
+  code {
+    font-family: var(--mono);
+    font-size: 11px;
+    background: rgba(255,255,255,0.06);
+    padding: 1px 5px;
+    border-radius: 3px;
+    color: var(--accent);
+  }
+
+  /* PILL ROW */
+  .pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .pill {
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.06em;
+  }
+  .pill-green { background: rgba(0,212,170,0.1); color: var(--green); border: 1px solid rgba(0,212,170,0.2); }
+  .pill-red { background: rgba(255,61,90,0.1); color: var(--red); border: 1px solid rgba(255,61,90,0.2); }
+  .pill-amber { background: rgba(245,166,35,0.1); color: var(--amber); border: 1px solid rgba(245,166,35,0.2); }
+  .pill-blue { background: rgba(0,153,255,0.1); color: var(--accent2); border: 1px solid rgba(0,153,255,0.2); }
+  .pill-purple { background: rgba(155,127,244,0.1); color: var(--purple); border: 1px solid rgba(155,127,244,0.2); }
+  .pill-gray { background: rgba(255,255,255,0.05); color: var(--text2); border: 1px solid var(--border2); }
+
+  /* FLOW STEPS */
+  .flow { display: flex; flex-direction: column; gap: 0; }
+  .flow-step {
+    display: flex;
+    gap: 14px;
+    position: relative;
+  }
+  .flow-step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 15px;
+    top: 32px;
+    bottom: -2px;
+    width: 1px;
+    background: var(--border2);
+  }
+  .flow-num {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent);
+    flex-shrink: 0;
+    z-index: 1;
+  }
+  .flow-content { padding: 4px 0 20px; flex: 1; }
+  .flow-title {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 4px;
+  }
+  .flow-text { font-size: 13px; color: var(--text); line-height: 1.6; }
+
+  /* STOP/TARGET VISUAL */
+  .price-ladder {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 16px;
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+  .ladder-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .ladder-row:last-child { border-bottom: none; }
+  .ladder-price { width: 80px; font-weight: 600; }
+  .ladder-label { flex: 1; color: var(--text2); font-size: 11px; }
+  .ladder-bar { height: 4px; border-radius: 2px; }
+
+  /* REGIME BOX */
+  .regime-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .regime-card {
+    border-radius: 6px;
+    padding: 16px;
+    border: 1px solid;
+  }
+  .regime-long { background: rgba(0,212,170,0.05); border-color: rgba(0,212,170,0.2); }
+  .regime-short { background: rgba(255,61,90,0.05); border-color: rgba(255,61,90,0.2); }
+  .regime-avoid { background: rgba(245,166,35,0.05); border-color: rgba(245,166,35,0.2); }
+  .regime-title {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .regime-long .regime-title { color: var(--green); }
+  .regime-short .regime-title { color: var(--red); }
+  .regime-avoid .regime-title { color: var(--amber); }
+
+  /* PROGRESS BAR */
+  .progress-container { margin: 24px 0 8px; }
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text2);
+    margin-bottom: 6px;
+  }
+  .progress-track {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.5s ease;
+  }
+
+  /* SCORE WIDGET */
+  .score-widget {
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: 6px;
+    padding: 20px;
+  }
+  .score-display {
+    font-family: var(--mono);
+    font-size: 48px;
+    font-weight: 600;
+    color: var(--accent);
+    text-align: center;
+    line-height: 1;
+    margin: 12px 0 4px;
+    transition: color 0.3s;
+  }
+  .score-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text2);
+    text-align: center;
+    letter-spacing: 0.1em;
+    margin-bottom: 16px;
+  }
+  .score-verdict {
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 8px;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+  .verdict-trade { background: rgba(0,212,170,0.1); color: var(--green); border: 1px solid rgba(0,212,170,0.2); }
+  .verdict-caution { background: rgba(245,166,35,0.1); color: var(--amber); border: 1px solid rgba(245,166,35,0.2); }
+  .verdict-skip { background: rgba(255,61,90,0.1); color: var(--red); border: 1px solid rgba(255,61,90,0.2); }
+
+  /* SCORE ITEMS */
+  .score-items { margin-bottom: 16px; }
+  .score-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+  }
+  .score-item:last-child { border-bottom: none; }
+  .score-toggle {
+    width: 20px; height: 20px;
+    border: 1px solid var(--border2);
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.15s;
+    font-size: 11px;
+  }
+  .score-item.active .score-toggle {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #000;
+    font-weight: 700;
+  }
+  .score-item-label { font-size: 12px; flex: 1; }
+  .score-item-pts {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text2);
+  }
+  .score-item.active .score-item-pts { color: var(--accent); }
+
+  /* KILL SWITCH */
+  .kill-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .kill-item {
+    background: rgba(255,61,90,0.05);
+    border: 1px solid rgba(255,61,90,0.15);
+    border-radius: 6px;
+    padding: 14px;
+  }
+  .kill-title {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--danger);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .kill-text { font-size: 12px; color: var(--text2); line-height: 1.5; }
+
+  /* DIVIDER */
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 20px 0;
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+  /* PRINT */
+  @media print {
+    .header { position: static; }
+    .setup-body { display: block !important; }
+    body { background: white; color: black; }
+  }
+
+  @media (max-width: 700px) {
+    .header { padding: 16px 20px; flex-direction: column; align-items: flex-start; gap: 12px; }
+    .main { padding: 24px 20px 60px; }
+    .grid-2, .grid-3, .regime-grid, .kill-grid { grid-template-columns: 1fr; }
+    .nav-pills { justify-content: flex-start; }
+    .entry-grid { grid-template-columns: 100px 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <div class="header-tag">Intraday Playbook v1.0</div>
+    <div class="header-title">MNQ // CVD + GEX System</div>
+    <div class="header-sub">CVD Absorption Primary · GEX / VEX / CHEX Confluence</div>
+  </div>
+  <div class="nav-pills">
+    <button class="nav-pill active" onclick="scrollTo('premarket')">Pre-Market</button>
+    <button class="nav-pill" onclick="scrollTo('regime')">Regime</button>
+    <button class="nav-pill" onclick="scrollTo('setups')">Setups</button>
+    <button class="nav-pill" onclick="scrollTo('execution')">Execution</button>
+    <button class="nav-pill" onclick="scrollTo('score')">Score</button>
+    <button class="nav-pill" onclick="scrollTo('kills')">Kill Switches</button>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- ═══════════════════════════════════════════
+       SECTION 1 — PRE-MARKET CHECKLIST
+  ══════════════════════════════════════════════ -->
+  <div class="section" id="premarket">
+    <div class="section-header">
+      <span class="section-num">01</span>
+      <span class="section-title">Pre-Market Checklist</span>
+      <span class="section-desc">Run before 09:15 ET</span>
+    </div>
+
+    <div class="rule-block info" style="margin-bottom:20px;">
+      <div class="rule-title">How to use this checklist</div>
+      Complete in order. Each item must be checked before moving to the next block. The GEX regime read (Block B) overrides everything — if you can't determine regime, don't trade until 10:00 ET when data stabilizes.
+    </div>
+
+    <!-- BLOCK A: MARKET CONTEXT -->
+    <div class="card" style="margin-bottom:6px;">
+      <div class="card-title"><span class="dot" style="background:var(--text2)"></span> Block A — Market Context</div>
+      <ul class="checklist" id="block-a">
+        <li>
+          <div class="check-box" onclick="toggle(this)"></div>
+          <div class="check-label">
+            Check overnight NQ range and where price opened relative to prior day's Close / High / Low
+            <div class="check-sub">Gap-up above prior high = bullish regime bias. Gap-down below prior low = bearish. Gap inside range = neutral, wait for directional confirmation.</div>
+          </div>
+          <span class="check-tag tag-price">Price</span>
+        </li>
+        <li>
+          <div class="check-box" onclick="toggle(this)"></div>
+          <div class="check-label">
+            Identify prior day's Point of Control (POC) and high-volume node on volume profile
+            <div class="check-sub">These act as magnet levels independent of GEX. If a GEX wall aligns with prior day POC → double gravity.</div>
+          </div>
+          <span class="check-tag tag-price">Price</span>
+        </li>
+        <li>
+          <div class="check-box" onclick="toggle(this)"></div>
+          <div class="check-label">
+            Note any macro events today (FOMC, CPI, NFP, NVDA/MSFT earnings)
+            <div class="check-sub">Major catalyst = all GEX levels suspended during announcement ± 30min. Do not trade off GEX in that window. Use CVD alone.</div>
+          </div>
+          <span class="check-tag tag-kill">Kill</span>
+        </li>
+        <li>
+          <div class="check-box" onclick="toggle(this)"></div>
+          <div class="check-label">
+            Check VIX current level and yesterday's close. Is VIX rising, falling, or flat?
+            <div class="check-sub">VIX daily move > 3–4 pts: vanna dominates, GEX walls less reliable. VIX calm + falling: GEX walls high-conviction. VIX rising into open: avoid fading GEX until stabilized.</div>
+          </div>
+          <span class="check-tag tag-vex">VEX</span>
+        </li>
+        <li>
+          <div class="check-box" onclick="toggle(this)"></div>
+          <div class="check-label">
+            What day of the week and where are we in OpEx cycle?
+            <div class="check-sub">Mon/Tue: lower GEX influence. Wed/Thu: charm builds, levels strengthen. Fri (OpEx week): max pin force. Fri (non-OpEx): moderate. Wednesday always has 0DTE SPX.</div>
+          </div>
+          <span class="check-tag tag-chex">CHEX</span>
+        </li>
+      </ul>
+    </div>
+
+    <!-- BLOCK B: GEX REGIME -->
+    <div class="card" style="margin-bottom:6px;">
+      <div class="card-title"><span class="dot" style="background:var(--accent)"></span> Block B — GEX Regime Read (SpotGamma / GEX Metrix / VannaCharm)</div>
+      <ul class="checklist" id="block-b">
+        <li>
+          <div class="check-box" onclick="toggle(this)"></div>
+          <div class="check-label">
+            Read net GEX sign: Positive or Negative?
+            <div class="check-sub">+GEX: dealers long gamma → suppress vol, mean-revert, fade moves. −GEX: dealers short gamma → amplify moves, trend days, breakout bias.</div>
+          </div>
+          <span class="check-tag tag-gex">GEX</span>
+        </li>
+        <li>
+          <div class="check-box" onclick="toggle(this)"></div>
+          <div class="check-label">
+            Locate the Gamma Flip level (zero-line). Where is price relative to it?
+            <div class="check-sub">Price above gamma flip = positive gamma territory, range bias. Price below flip = negative gamma territory, trend/volatile bias. Flip itself = key intraday S/R.</div>
+          </div>
+          <span class="check-tag tag-gex">GEX</span>
+        </li>
+        <li>
+          <div class="check-box" onclick="toggle(this)"></div>
+          <div class="check-label">
+            Mark the top 3 GEX strikes (largest gamma notional) as levels on your chart
+            <div class="check-sub">These are your primary GEX S/R. Note whether they are call walls (resistance) or put walls (support). NQ/MNQ: convert SPX/NDX strikes proportionally.</div>
+          </div>
+          <span class="check-tag tag-gex">GEX</span>
+        </li>
+        <li>
+          <div class="check-box" onclick="toggle(this)"></div>
+          <div class="check-label">
+            Check VEX (Vanna Exposure) sign and direction relative to current VIX
+            <div class="check-sub">Positive VEX + VIX falling = mechanical buy flow (vanna rally setup). Negative VEX + VIX rising = mechanical sell flow. This gives you the intraday directional bias overlay.</div>
+          </div>
+          <span class="check-tag tag-vex">VEX</span>
+        </li>
+        <li>
+          <div class="check-box" onclick="toggle(this)"></div>
+          <div class="check-label">
+            Check CHEX (Charm Exposure) sign — especially Mon/Wed/Fri 0DTE days
+            <div class="check-sub">Negative CHEX = bullish afternoon drift (dealers buy back as OTM calls lose delta). Positive CHEX = bearish afternoon drift. This biases your 1–3 PM setups.</div>
+          </div>
+          <span class="check-tag tag-chex">CHEX</span>
+        </li>
+        <li>
+          <div class="check-box" onclick="toggle(this)"></div>
+          <div class="check-label">
+            Do GEX + VEX + CHEX all agree on direction, or are they conflicted?
+            <div class="check-sub">All aligned = high-conviction day bias. Two agree, one conflicts = trade with majority but smaller size. All three conflict = structure-only day, no directional bias trades.</div>
+          </div>
+          <span class="check-tag tag-gex">GEX</span>
+        </li>
+      </ul>
+    </div>
+
+    <!-- BLOCK C: CVD BASELINE -->
+    <div class="card">
+      <div class="card-title"><span class="dot" style="background:var(--amber)"></span> Block C — CVD Baseline Read (pre-market)</div>
+      <ul class="checklist" id="block-c">
+        <li>
+          <div class="check-box" onclick="toggle(this)"></div>
+          <div class="check-label">
+            Is overnight CVD trending in one direction or diverging from price?
+            <div class="check-sub">CVD trending up while price flat or down = hidden buying (bullish absorption). CVD trending down while price flat or up = hidden selling (bearish absorption). This is your pre-open bias.</div>
+          </div>
+          <span class="check-tag tag-cvd">CVD</span>
+        </li>
+        <li>
+          <div class="check-box" onclick="toggle(this)"></div>
+          <div class="check-label">
+            Note where CVD made its overnight extreme. Is it near a GEX level?
+            <div class="check-sub">If CVD exhaustion (flat/reversal) happened at a GEX wall → confirms wall strength. The market tested it and absorbed there.</div>
+          </div>
+          <span class="check-tag tag-cvd">CVD</span>
+        </li>
+        <li>
+          <div class="check-box" onclick="toggle(this)"></div>
+          <div class="check-label">
+            Set up your CVD indicator on the session open timeframe (you'll compare intraday CVD vs overnight CVD baseline)
+            <div class="check-sub">Reset CVD at RTH open (09:30). Compare intraday CVD direction to your pre-market bias within the first 15 minutes before sizing up.</div>
+          </div>
+          <span class="check-tag tag-cvd">CVD</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       SECTION 2 — DAILY REGIME MATRIX
+  ══════════════════════════════════════════════ -->
+  <div class="section" id="regime">
+    <div class="section-header">
+      <span class="section-num">02</span>
+      <span class="section-title">Daily Regime Matrix</span>
+      <span class="section-desc">Determines your mode for the session</span>
+    </div>
+
+    <div class="rule-block" style="margin-bottom:20px;">
+      <div class="rule-title">Read this before placing any trade</div>
+      Determine your session regime from the matrix below. The regime governs whether you fade GEX levels, break through them, or stand aside entirely. CVD absorption remains your trigger in all regimes — the regime only changes the <em>bias direction</em> of what you're looking for.
+    </div>
+
+    <table class="matrix">
+      <thead>
+        <tr>
+          <th>GEX</th>
+          <th>VEX + VIX</th>
+          <th>CHEX</th>
+          <th>Regime Name</th>
+          <th>Playbook Mode</th>
+          <th>CVD Setup Bias</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="val-green">+GEX</td>
+          <td class="val-green">+VEX · VIX ↓</td>
+          <td class="val-green">−CHEX</td>
+          <td><strong>Full Bull Pin</strong></td>
+          <td>Fade sells at GEX walls. Buy CVD absorption at put walls.</td>
+          <td class="val-green">Long-only setups</td>
+        </tr>
+        <tr>
+          <td class="val-red">−GEX</td>
+          <td class="val-red">−VEX · VIX ↑</td>
+          <td class="val-red">+CHEX</td>
+          <td><strong>Full Bear Trend</strong></td>
+          <td>Fade bounces at GEX call walls. Sell CVD distribution at resistance.</td>
+          <td class="val-red">Short-only setups</td>
+        </tr>
+        <tr>
+          <td class="val-green">+GEX</td>
+          <td class="val-amber">VEX neutral · VIX flat</td>
+          <td class="val-amber">CHEX mixed</td>
+          <td><strong>Range Pin</strong></td>
+          <td>Fade both extremes. GEX walls are ceilings and floors. Tight range day.</td>
+          <td class="val-amber">Fade both sides</td>
+        </tr>
+        <tr>
+          <td class="val-red">−GEX</td>
+          <td class="val-green">+VEX · VIX ↓</td>
+          <td class="val-amber">CHEX mixed</td>
+          <td><strong>Vanna Override</strong></td>
+          <td>GEX says trend but vanna buying supports. Wait for clear CVD direction. Small size.</td>
+          <td class="val-amber">Neutral, wait</td>
+        </tr>
+        <tr>
+          <td class="val-amber">+GEX near flip</td>
+          <td class="val-red">−VEX · VIX ↑</td>
+          <td class="val-red">+CHEX</td>
+          <td><strong>Breakdown Risk</strong></td>
+          <td>GEX pin about to fail. If price breaks gamma flip on volume + CVD confirms, breakout trade long/short.</td>
+          <td class="val-red">Breakout bias</td>
+        </tr>
+        <tr>
+          <td colspan="3" style="color:var(--danger); font-family:var(--mono); font-size:11px;">All three conflicted OR major macro catalyst today</td>
+          <td><strong style="color:var(--danger)">No Regime</strong></td>
+          <td style="color:var(--danger)">CVD-only. No GEX confluence plays. Structure trades only.</td>
+          <td class="val-red">Reduce size 50%</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       SECTION 3 — SETUPS
+  ══════════════════════════════════════════════ -->
+  <div class="section" id="setups">
+    <div class="section-header">
+      <span class="section-num">03</span>
+      <span class="section-title">Trade Setups</span>
+      <span class="section-desc">5 setups · click to expand</span>
+    </div>
+
+    <div class="rule-block info" style="margin-bottom:20px;">
+      <div class="rule-title">Core principle</div>
+      CVD absorption is always the trigger. GEX is the location. VEX/CHEX is the timing bias. You never enter on GEX alone — you wait for CVD to confirm absorption at the GEX level before pulling the trigger.
+    </div>
+
+    <!-- SETUP 1: GEX WALL FADE -->
+    <div class="setup">
+      <div class="setup-header" onclick="toggleSetup(this)">
+        <span class="setup-badge badge-fade">Fade</span>
+        <span class="setup-name">Setup 1 — GEX Wall Absorption Fade</span>
+        <span class="setup-toggle">▼</span>
+      </div>
+      <div class="setup-body open">
+        <div class="rule-block" style="margin-bottom:16px;">
+          <div class="rule-title">When to use</div>
+          Positive GEX regime. Price approaches a large gamma wall (call wall above = resistance, put wall below = support). Your primary bread-and-butter setup.
+        </div>
+        <div class="entry-grid">
+          <div class="entry-label">Condition</div>
+          <div class="entry-val">+GEX regime confirmed pre-market. VIX calm or falling. Price approaching a top-3 GEX strike.</div>
+          <div class="entry-label">CVD trigger</div>
+          <div class="entry-val"><strong>At the GEX level:</strong> price prints at or within 4–6 ticks of the strike. CVD diverges from price — price continues toward the level but CVD flattens or reverses. This is the absorption signal. Wait for CVD to clearly stop following price before entry.</div>
+          <div class="entry-label">Entry</div>
+          <div class="entry-val">Limit order 2–3 ticks inside the GEX wall (at the wall, not through it). Alternatively, market on the first candle close back away from the wall after CVD reversal confirmation.</div>
+          <div class="entry-label">Stop</div>
+          <div class="entry-val">2 ticks beyond the GEX wall. If price closes a 5-min candle beyond the wall with expanding CVD in the breakout direction → abort immediately. GEX walls don't hold with convincing CVD expansion through them.</div>
+          <div class="entry-label">Target 1</div>
+          <div class="entry-val">VWAP or prior 30-min low/high (whichever is closer to entry). Scale 50% here.</div>
+          <div class="entry-label">Target 2</div>
+          <div class="entry-val">Next GEX level in the direction of the fade. Or prior day POC. Trail remaining 50% with a 6-tick stop once T1 hit.</div>
+          <div class="entry-label">VEX filter</div>
+          <div class="entry-val">If VEX is strongly positive and VIX is falling, don't fade call walls (vanna buying overrides). Only fade put walls in this environment. Vice versa for negative VEX.</div>
+          <div class="entry-label">Best time</div>
+          <div class="entry-val">09:45–11:30 ET (after open noise settles). 13:00–14:30 ET (afternoon session, charm builds). Avoid first 15 min on Thu/Fri.</div>
+        </div>
+        <div class="pill-row">
+          <span class="pill pill-green">+GEX required</span>
+          <span class="pill pill-amber">CVD divergence trigger</span>
+          <span class="pill pill-gray">Limit entry at wall</span>
+          <span class="pill pill-red">Stop 2 ticks beyond wall</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETUP 2: GAMMA FLIP BREAKOUT -->
+    <div class="setup">
+      <div class="setup-header" onclick="toggleSetup(this)">
+        <span class="setup-badge badge-break">Breakout</span>
+        <span class="setup-name">Setup 2 — Gamma Flip Breakout</span>
+        <span class="setup-toggle">▼</span>
+      </div>
+      <div class="setup-body">
+        <div class="rule-block warn" style="margin-bottom:16px;">
+          <div class="rule-title">When to use</div>
+          Price is testing the gamma flip level (zero-line). GEX flipping from positive to negative is the most powerful structural event in the GEX framework. Dealers go from suppressing vol to amplifying it — the character of the market changes.
+        </div>
+        <div class="entry-grid">
+          <div class="entry-label">Condition</div>
+          <div class="entry-val">Price within 8–10 ticks of the gamma flip level. VIX trending up or spiking. −VEX (vanna headwind). CHEX bearish or neutral.</div>
+          <div class="entry-label">CVD trigger</div>
+          <div class="entry-val"><strong>Aggressive CVD confirmation:</strong> as price tests the flip, CVD must be trending in the breakout direction (not flat, not diverging). You want to see selling pressure (negative CVD slope) accelerating as price approaches from above, or buying pressure accelerating from below. No absorption = no fade here. You're trading the break, not the rejection.</div>
+          <div class="entry-label">Entry</div>
+          <div class="entry-val">Stop-limit 2 ticks through the gamma flip after a 5-min candle closes beyond it with confirming CVD. Don't anticipate — wait for the close.</div>
+          <div class="entry-label">Stop</div>
+          <div class="entry-val">Back above/below the gamma flip by 4 ticks. If price reclaims the flip with a full candle close, the break failed — exit immediately. False flips are common in low-volume environments.</div>
+          <div class="entry-label">Target 1</div>
+          <div class="entry-val">Next GEX level in the direction of the break. In −GEX territory, moves can be large — 20–40 MNQ points is realistic once dealers flip to amplifying.</div>
+          <div class="entry-label">Target 2</div>
+          <div class="entry-val">If CVD continues in the direction with no absorption signs, trail aggressively. In a full −GEX breakdown/breakout, don't exit early. Use a 10-tick trailing stop.</div>
+          <div class="entry-label">Volume filter</div>
+          <div class="entry-val">Gamma flip break requires above-average volume on the break candle. Low-volume flip tests are fakeouts — wait for volume expansion to confirm institutional participation.</div>
+          <div class="entry-label">Best time</div>
+          <div class="entry-val">10:00–11:00 ET (post-open structure). 14:00–15:00 ET (afternoon breakdowns). Avoid 11:30–13:00 (lunch, low vol, false breaks common).</div>
+        </div>
+        <div class="pill-row">
+          <span class="pill pill-red">Flip level required</span>
+          <span class="pill pill-amber">CVD confirming, not diverging</span>
+          <span class="pill pill-blue">Volume expansion needed</span>
+          <span class="pill pill-red">Stop back through flip</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETUP 3: VANNA RALLY -->
+    <div class="setup">
+      <div class="setup-header" onclick="toggleSetup(this)">
+        <span class="setup-badge badge-event">Event</span>
+        <span class="setup-name">Setup 3 — Vanna Rally (Post-Event IV Crush)</span>
+        <span class="setup-toggle">▼</span>
+      </div>
+      <div class="setup-body">
+        <div class="rule-block info" style="margin-bottom:16px;">
+          <div class="rule-title">When to use</div>
+          After FOMC, CPI, major earnings, or any event where IV spikes and then collapses. The vanna rally is mechanical — it doesn't need a bullish headline. VIX declining is the fuel.
+        </div>
+        <div class="entry-grid">
+          <div class="entry-label">Condition</div>
+          <div class="entry-val">Event passed. VIX dropping (at least 1.5–2 points from the event spike). +VEX confirmed. Price below the gamma flip (short vanna regime) or at the flip. GEX + VEX aligned bullish.</div>
+          <div class="entry-label">CVD trigger</div>
+          <div class="entry-val"><strong>Post-event absorption:</strong> after the initial event reaction (which can be whippy — stay out), wait 20–30 min for CVD to stabilize. Entry trigger is CVD making a higher low while price makes a lower low or flat — classic bullish absorption divergence. This confirms vanna-driven buying is absorbing the sell pressure.</div>
+          <div class="entry-label">Entry</div>
+          <div class="entry-val">On CVD higher low divergence, enter long at market or on a 1-min candle close above the absorption zone low. Timing is 30–60 min after the event settles.</div>
+          <div class="entry-label">Stop</div>
+          <div class="entry-val">Below the post-event swing low. If CVD breaks to new lows below the entry absorption, vanna flow isn't materializing — exit.</div>
+          <div class="entry-label">Target 1</div>
+          <div class="entry-val">Gamma flip level (if price was below it) or next call wall above. Vanna rallies are known for slow, steady grinds — T1 is where you take 40%.</div>
+          <div class="entry-label">Target 2</div>
+          <div class="entry-val">This trade can run 1–3 days. If holding overnight, move stop to breakeven after T1 hit. The vanna unwind doesn't end in one session.</div>
+          <div class="entry-label">Don't do this</div>
+          <div class="entry-val">Don't enter the vanna rally during the event reaction itself (first 15–30 min). The initial move is noise from non-mechanical participants. The vanna flow starts after the dust settles.</div>
+          <div class="entry-label">Best time</div>
+          <div class="entry-val">30–60 min post-event. Strongest on FOMC days where VIX drops 2–4 points. Also strong post-CPI when the print is in-line and fear premium deflates.</div>
+        </div>
+        <div class="pill-row">
+          <span class="pill pill-blue">+VEX required</span>
+          <span class="pill pill-blue">VIX must be falling</span>
+          <span class="pill pill-amber">CVD divergence post-event</span>
+          <span class="pill pill-gray">Wait 30min after event</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETUP 4: CHARM DRIFT -->
+    <div class="setup">
+      <div class="setup-header" onclick="toggleSetup(this)">
+        <span class="setup-badge badge-pin">Charm</span>
+        <span class="setup-name">Setup 4 — Charm Afternoon Drift (0DTE / OpEx)</span>
+        <span class="setup-toggle">▼</span>
+      </div>
+      <div class="setup-body">
+        <div class="rule-block purple" style="margin-bottom:16px;">
+          <div class="rule-title">When to use</div>
+          0DTE days (Mon/Wed/Fri SPX) and OpEx week. Charm creates a predictable directional drift in the afternoon as dealers rebalance delta-decaying positions. CHEX tells you the direction.
+        </div>
+        <div class="entry-grid">
+          <div class="entry-label">Condition</div>
+          <div class="entry-val">0DTE or OpEx day. Check CHEX at 13:00 ET. −CHEX = bullish drift (dealers buying back). +CHEX = bearish drift (dealers selling). Must have directional CHEX reading, not neutral.</div>
+          <div class="entry-label">CVD trigger</div>
+          <div class="entry-val"><strong>13:00–13:30 ET window:</strong> look for CVD confirming the CHEX direction. Negative CHEX + CVD starting to trend upward = enter long. Positive CHEX + CVD starting to trend downward = enter short. Do not enter if CVD contradicts CHEX — charm flow isn't materializing.</div>
+          <div class="entry-label">Entry</div>
+          <div class="entry-val">13:00–13:30 ET entry window. Market order or limit near the 13:00 VWAP level in the direction of the CHEX signal. Size: 75% of normal (afternoon liquidity is lower).</div>
+          <div class="entry-label">Stop</div>
+          <div class="entry-val">8–10 ticks. Afternoon MNQ can whip more than the morning session. If CVD reverses direction within 15 min of entry, exit regardless of price level.</div>
+          <div class="entry-label">Target</div>
+          <div class="entry-val">Next GEX level in the drift direction. On OpEx, max pain strike is a frequent drift target. Hold until 15:00–15:15 ET then exit — don't hold into the last 15 min (charm flows reverse into close).</div>
+          <div class="entry-label">The 3:30 trap</div>
+          <div class="entry-val"><strong>Critical:</strong> retail traders chase the 3:00–3:30 trend just as charm flows are reversing. If you're holding a charm drift trade past 15:00, check CHEX again — the directional bias often flips in the final 30 min. The CHEX-aligned drift ends; don't become the exit liquidity for dealers unwinding.</div>
+          <div class="entry-label">Best days</div>
+          <div class="entry-val">OpEx week Wednesday and Friday. Regular 0DTE Mondays (SPX 0DTE). Weakest on non-expiry Tuesdays and Thursdays.</div>
+        </div>
+        <div class="pill-row">
+          <span class="pill pill-purple">CHEX direction required</span>
+          <span class="pill pill-amber">13:00 ET entry window</span>
+          <span class="pill pill-red">Exit by 15:00 ET</span>
+          <span class="pill pill-gray">75% normal size</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETUP 5: NEGATIVE GEX TREND -->
+    <div class="setup">
+      <div class="setup-header" onclick="toggleSetup(this)">
+        <span class="setup-badge badge-break">Trend</span>
+        <span class="setup-name">Setup 5 — Negative GEX Trend Day Continuation</span>
+        <span class="setup-toggle">▼</span>
+      </div>
+      <div class="setup-body">
+        <div class="rule-block danger" style="margin-bottom:16px;">
+          <div class="rule-title">When to use</div>
+          −GEX confirmed pre-market. Dealers are short gamma — they must hedge in the direction of price. Every move is amplified. This is not a fading day. Your job is to find continuation entries, not reversals.
+        </div>
+        <div class="entry-grid">
+          <div class="entry-label">Condition</div>
+          <div class="entry-val">−GEX regime confirmed. Price below gamma flip (bear) or above it with momentum (bull). VIX elevated or rising (confirming). No major GEX wall in the near path (walls create friction even in −GEX).</div>
+          <div class="entry-label">CVD trigger</div>
+          <div class="entry-val"><strong>Continuation absorption:</strong> in a downtrend, price pulls back 30–50% of the prior leg. CVD on the pullback shows declining sell volume (absorption of the pullback). When CVD flattens or ticks toward the trend direction during the pullback — that's your entry signal. Price hasn't absorbed in the wrong direction; sellers are still in control.</div>
+          <div class="entry-label">Entry</div>
+          <div class="entry-val">On CVD confirmation during the pullback, enter in the direction of the prevailing −GEX trend. Pullback to VWAP is a common entry zone. Do not fight the trend in −GEX — every bounce is a shorting opportunity (bear) or every dip is a buying opportunity (bull).</div>
+          <div class="entry-label">Stop</div>
+          <div class="entry-val">Beyond the pullback high/low. In −GEX, use wider stops (10–14 ticks) because moves are more volatile. Risk is higher, but so is reward potential.</div>
+          <div class="entry-label">Targets</div>
+          <div class="entry-val">T1: Next round number or prior session extreme. T2: Next GEX level (even in −GEX, large gamma walls provide friction). T3: If move is impulsive and CVD keeps expanding, trail aggressively — 20–40 point MNQ moves are common in true −GEX trend days.</div>
+          <div class="entry-label">Scaling</div>
+          <div class="entry-val">In −GEX, consider adding to winners (pyramiding) when CVD continues expanding after T1. Don't pyramid in +GEX fading setups — only in trending −GEX days where momentum is confirmed.</div>
+          <div class="entry-label">Don't do this</div>
+          <div class="entry-val">Do not counter-trend fade in −GEX unless CVD shows extreme absorption (very flat CVD at a key structural level after a large move). In −GEX, premature fades get annihilated. The setup for a −GEX reversal is Setup 1 — but only after the GEX regime has flipped back positive.</div>
+        </div>
+        <div class="pill-row">
+          <span class="pill pill-red">−GEX required</span>
+          <span class="pill pill-amber">Pullback CVD absorption</span>
+          <span class="pill pill-blue">Trend continuation only</span>
+          <span class="pill pill-gray">10–14 tick stops</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       SECTION 4 — EXECUTION RULES
+  ══════════════════════════════════════════════ -->
+  <div class="section" id="execution">
+    <div class="section-header">
+      <span class="section-num">04</span>
+      <span class="section-title">Execution Rules</span>
+      <span class="section-desc">Stop placement · sizing · time filters</span>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:16px;">
+      <div>
+        <div class="card-title" style="font-family:var(--mono);font-size:11px;color:#fff;margin-bottom:10px;font-weight:600;">Stop Placement Logic</div>
+        <div class="rule-block" style="margin-bottom:10px;">
+          <div class="rule-title">Fading GEX walls (+GEX)</div>
+          Stop = 2 ticks beyond the GEX wall. The wall is the structural invalidation — if price trades through it convincingly, your thesis is wrong. No exceptions.
+        </div>
+        <div class="rule-block warn" style="margin-bottom:10px;">
+          <div class="rule-title">Gamma flip trades</div>
+          Stop = 4 ticks back through the flip. Allow some noise — flips are tested multiple times. But a full 5-min candle close back through = full stop.
+        </div>
+        <div class="rule-block info" style="margin-bottom:10px;">
+          <div class="rule-title">CVD-primary stops</div>
+          If CVD invalidates before price hits stop: exit at market. Don't wait for price stop. CVD is your leading indicator — when it breaks, price is next.
+        </div>
+        <div class="rule-block danger">
+          <div class="rule-title">Max daily loss</div>
+          3 losses = stop trading. If you hit max daily loss before 11:00 ET, no trading until the next session. Walk away. Market-specific rule: if MNQ hits a −1% down day on your net, done for the day regardless of setups.
+        </div>
+      </div>
+      <div>
+        <div class="card-title" style="font-family:var(--mono);font-size:11px;color:#fff;margin-bottom:10px;font-weight:600;">Position Sizing Grid</div>
+        <table class="matrix">
+          <thead>
+            <tr><th>Regime</th><th>Confidence</th><th>Size</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Full Bull/Bear Pin</td><td class="val-green">High — all 3 aligned</td><td class="val-green">Full (1x)</td></tr>
+            <tr><td>Range Pin</td><td class="val-amber">Medium — 2 of 3 aligned</td><td class="val-amber">75%</td></tr>
+            <tr><td>Vanna Override</td><td class="val-amber">Mixed signals</td><td class="val-amber">50%</td></tr>
+            <tr><td>Breakdown Risk</td><td class="val-amber">Directional unclear</td><td class="val-amber">50%</td></tr>
+            <tr><td>No Regime</td><td class="val-red">Conflicted</td><td class="val-red">25% or skip</td></tr>
+            <tr><td>After 2 losses</td><td class="val-red">Discipline</td><td class="val-red">50% max</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card-title" style="font-family:var(--mono);font-size:11px;color:#fff;margin-bottom:12px;margin-top:8px;font-weight:600;">Time Filter — When to Be Active</div>
+    <table class="matrix">
+      <thead>
+        <tr><th>Session Window</th><th>Activity</th><th>Best Setups</th><th>Avoid</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="val-amber">09:30–09:45</td>
+          <td>Observe only</td>
+          <td>Read CVD direction, confirm GEX levels holding or breaking</td>
+          <td>All entries — noise too high, spreads wide</td>
+        </tr>
+        <tr>
+          <td class="val-green">09:45–11:30</td>
+          <td>Primary session</td>
+          <td>Setup 1 (wall fades), Setup 2 (flip breaks), Setup 5 (trend continuation)</td>
+          <td>Overtrading after 2 clean setups</td>
+        </tr>
+        <tr>
+          <td class="val-red">11:30–13:00</td>
+          <td>Reduce or off</td>
+          <td>Only Setup 1 if very clear, tight range days</td>
+          <td>Gamma flip trades — false breaks peak here</td>
+        </tr>
+        <tr>
+          <td class="val-green">13:00–14:45</td>
+          <td>Secondary session</td>
+          <td>Setup 4 (charm drift), Setup 1 (afternoon wall fades)</td>
+          <td>Setup 5 trend continuation — often range reverts</td>
+        </tr>
+        <tr>
+          <td class="val-amber">14:45–15:15</td>
+          <td>Trail only</td>
+          <td>Managing open positions from afternoon setups</td>
+          <td>New entries — charm flows reversing</td>
+        </tr>
+        <tr>
+          <td class="val-red">15:15–16:00</td>
+          <td>Exit and off</td>
+          <td>Close all intraday positions</td>
+          <td>All new entries — end-of-day order flow unpredictable</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <hr class="divider">
+
+    <div class="card-title" style="font-family:var(--mono);font-size:11px;color:#fff;margin-bottom:12px;font-weight:600;">Fade vs Breakout Decision Tree</div>
+    <div class="flow">
+      <div class="flow-step">
+        <div class="flow-num">1</div>
+        <div class="flow-content">
+          <div class="flow-title">What is the GEX regime?</div>
+          <div class="flow-text">+GEX = default to <strong style="color:var(--accent)">fade</strong>. −GEX = default to <strong style="color:var(--accent2)">breakout/trend</strong>. Near flip = wait for confirmation before choosing.</div>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">2</div>
+        <div class="flow-content">
+          <div class="flow-title">What is the CVD doing at the level?</div>
+          <div class="flow-text"><strong style="color:var(--accent)">Fade signal:</strong> price at GEX wall, CVD diverging (flattening/reversing vs price direction) = absorption happening, dealers holding the wall.<br><strong style="color:var(--accent2)">Breakout signal:</strong> price at GEX wall, CVD trending in the breakout direction = no absorption, institutional flow pushing through.</div>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">3</div>
+        <div class="flow-content">
+          <div class="flow-title">Does VEX support or oppose the fade direction?</div>
+          <div class="flow-text">+VEX + VIX falling → only fade call walls if you also get CVD divergence. Don't fade puts in this env. −VEX + VIX rising → vanna selling can punch through put walls. Raise bar for put wall fades.</div>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">4</div>
+        <div class="flow-content">
+          <div class="flow-title">Is there technical confluence?</div>
+          <div class="flow-text">GEX wall + VWAP/8EMA/POC aligned = add 1 point of conviction. GEX wall isolated (nothing else there) = reduce size 25%. Confluence multiplies reliability; isolation reduces it.</div>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">5</div>
+        <div class="flow-content">
+          <div class="flow-title">Execute or pass?</div>
+          <div class="flow-text">GEX + CVD agree = execute at full size for the regime. GEX says fade but CVD says break (or vice versa) = <strong style="color:var(--danger)">pass the trade</strong>. When your primary signal (CVD) and confluence (GEX) conflict, there is no setup. Wait for next level.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       SECTION 5 — REAL-TIME SCORE
+  ══════════════════════════════════════════════ -->
+  <div class="section" id="score">
+    <div class="section-header">
+      <span class="section-num">05</span>
+      <span class="section-title">Pre-Trade Conviction Score</span>
+      <span class="section-desc">Interactive · check off factors before entry</span>
+    </div>
+
+    <div class="grid-2">
+      <div class="score-widget">
+        <div class="card-title" style="font-family:var(--mono);font-size:10px;margin-bottom:16px;">Check every factor present in your setup</div>
+        <div class="score-items" id="score-items">
+          <div class="score-item" onclick="toggleScore(this)" data-pts="2">
+            <div class="score-toggle">✓</div>
+            <div class="score-item-label">GEX regime confirmed (+/− clear, not near flip)</div>
+            <div class="score-item-pts">+2 pts</div>
+          </div>
+          <div class="score-item" onclick="toggleScore(this)" data-pts="3">
+            <div class="score-toggle">✓</div>
+            <div class="score-item-label">CVD clearly diverging (fade) or confirming (break) at level</div>
+            <div class="score-item-pts">+3 pts</div>
+          </div>
+          <div class="score-item" onclick="toggleScore(this)" data-pts="2">
+            <div class="score-toggle">✓</div>
+            <div class="score-item-label">VEX aligned with trade direction (vanna flow supports)</div>
+            <div class="score-item-pts">+2 pts</div>
+          </div>
+          <div class="score-item" onclick="toggleScore(this)" data-pts="1">
+            <div class="score-toggle">✓</div>
+            <div class="score-item-label">CHEX directional signal matches setup</div>
+            <div class="score-item-pts">+1 pt</div>
+          </div>
+          <div class="score-item" onclick="toggleScore(this)" data-pts="2">
+            <div class="score-toggle">✓</div>
+            <div class="score-item-label">Technical level overlap (VWAP / EMA / POC at GEX strike)</div>
+            <div class="score-item-pts">+2 pts</div>
+          </div>
+          <div class="score-item" onclick="toggleScore(this)" data-pts="1">
+            <div class="score-toggle">✓</div>
+            <div class="score-item-label">In primary session window (09:45–11:30 or 13:00–14:45)</div>
+            <div class="score-item-pts">+1 pt</div>
+          </div>
+          <div class="score-item" onclick="toggleScore(this)" data-pts="1">
+            <div class="score-toggle">✓</div>
+            <div class="score-item-label">No major macro catalyst in next 60 min</div>
+            <div class="score-item-pts">+1 pt</div>
+          </div>
+          <div class="score-item" onclick="toggleScore(this)" data-pts="1">
+            <div class="score-toggle">✓</div>
+            <div class="score-item-label">Volume above average at the level</div>
+            <div class="score-item-pts">+1 pt</div>
+          </div>
+          <div class="score-item" onclick="toggleScore(this)" data-pts="2">
+            <div class="score-toggle">✓</div>
+            <div class="score-item-label">OpEx week + charm accelerating (Setup 4 only)</div>
+            <div class="score-item-pts">+2 pts</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="score-widget">
+        <div class="score-display" id="score-num">0</div>
+        <div class="score-label">CONVICTION SCORE / 15</div>
+        <div class="score-verdict" id="score-verdict">— check factors to score —</div>
+        <hr class="divider">
+        <table class="matrix" style="margin-top:8px;">
+          <thead><tr><th>Score</th><th>Action</th><th>Size</th></tr></thead>
+          <tbody>
+            <tr><td class="val-red">0–4</td><td style="color:var(--danger)">Skip. No setup.</td><td class="val-red">0%</td></tr>
+            <tr><td class="val-amber">5–7</td><td style="color:var(--amber)">Caution. Small size.</td><td class="val-amber">50%</td></tr>
+            <tr><td class="val-green">8–11</td><td style="color:var(--green)">Good setup. Normal size.</td><td class="val-green">Full</td></tr>
+            <tr><td style="color:var(--purple)">12–15</td><td style="color:var(--purple)">Absolute confluence.</td><td style="color:var(--purple)">1.25–1.5x</td></tr>
+          </tbody>
+        </table>
+        <button onclick="resetScore()" style="margin-top:14px;width:100%;padding:9px;background:transparent;border:1px solid var(--border2);color:var(--text2);font-family:var(--mono);font-size:10px;border-radius:4px;cursor:pointer;letter-spacing:0.08em;text-transform:uppercase;">Reset Score</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       SECTION 6 — KILL SWITCHES
+  ══════════════════════════════════════════════ -->
+  <div class="section" id="kills">
+    <div class="section-header">
+      <span class="section-num">06</span>
+      <span class="section-title">Kill Switches</span>
+      <span class="section-desc">Any one of these = stop immediately</span>
+    </div>
+
+    <div class="rule-block danger" style="margin-bottom:20px;">
+      <div class="rule-title">Non-negotiable</div>
+      Kill switches override every setup, every conviction score, every bias. They are not filters — they are full stops. When a kill switch fires, close open positions and step away from the desk.
+    </div>
+
+    <div class="kill-grid">
+      <div class="kill-item">
+        <div class="kill-title">VIX spike > 3–4 pts intraday</div>
+        <div class="kill-text">Vanna dominates. GEX levels lose their predictive value. All fade setups suspended. CVD-only mode at 25% size if you trade at all.</div>
+      </div>
+      <div class="kill-item">
+        <div class="kill-title">Major macro event ± 30 min</div>
+        <div class="kill-text">FOMC, CPI, NFP, surprise geopolitical event. Dealer books retract. Spreads widen. GEX flows are overridden by non-structural participants. Exit before the event.</div>
+      </div>
+      <div class="kill-item">
+        <div class="kill-title">3 losses in one session</div>
+        <div class="kill-text">You are either off-sync with the market or making errors. More trading will compound the problem. Log the trades, review the CVD reads, and return tomorrow.</div>
+      </div>
+      <div class="kill-item">
+        <div class="kill-title">CVD and GEX fully contradicting</div>
+        <div class="kill-text">Your primary signal (CVD) and your confluence (GEX) disagree on every level. There is no setup. There is nothing to trade. Wait for alignment.</div>
+      </div>
+      <div class="kill-item">
+        <div class="kill-title">Gap open > 0.5% with no pre-market GEX context</div>
+        <div class="kill-text">Large gaps often invalidate pre-market GEX reads. Levels are recalculated. Spend the first 20 min updating your GEX map before trading.</div>
+      </div>
+      <div class="kill-item">
+        <div class="kill-title">Daily P&L at −1% of account</div>
+        <div class="kill-text">Hard stop. No overrides. This is risk management, not a suggestion. Every professional trader has this rule — it prevents account blowup on rare adverse days.</div>
+      </div>
+      <div class="kill-item">
+        <div class="kill-title">GEX data not updated / stale</div>
+        <div class="kill-text">If your GEX data source hasn't updated (platform issue, stale OI), all GEX confluence plays are suspended. Trade CVD-only or sit out.</div>
+      </div>
+      <div class="kill-item">
+        <div class="kill-title">Emotional state compromised</div>
+        <div class="kill-text">Anger after a loss, overconfidence after a win, distraction. CVD reads require calm, objective perception. If you're not in that state, the data you read will be wrong.</div>
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <div class="card-title" style="font-family:var(--mono);font-size:11px;color:#fff;margin-bottom:12px;margin-top:8px;font-weight:600;">Quick Reference — GEX Level Behavior Summary</div>
+    <table class="matrix">
+      <thead>
+        <tr><th>Condition at GEX Level</th><th>CVD Signal</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>+GEX, price at call wall</td>
+          <td class="val-green">CVD diverging (flat/reversing)</td>
+          <td class="val-green">Fade — sell, T1 = VWAP</td>
+        </tr>
+        <tr>
+          <td>+GEX, price at call wall</td>
+          <td class="val-red">CVD expanding through level</td>
+          <td class="val-red">No fade — stand aside</td>
+        </tr>
+        <tr>
+          <td>+GEX, price at put wall</td>
+          <td class="val-green">CVD diverging (flat/reversing)</td>
+          <td class="val-green">Fade — buy, T1 = VWAP</td>
+        </tr>
+        <tr>
+          <td>Price at gamma flip</td>
+          <td class="val-red">CVD confirming break direction</td>
+          <td class="val-red">Breakout — enter direction of break</td>
+        </tr>
+        <tr>
+          <td>Price at gamma flip</td>
+          <td class="val-green">CVD diverging (absorption)</td>
+          <td class="val-green">Flip hold — fade back from flip</td>
+        </tr>
+        <tr>
+          <td>−GEX, all walls far away</td>
+          <td class="val-blue">CVD trending, pullback absorbing</td>
+          <td class="val-blue">Trend continuation — Setup 5</td>
+        </tr>
+        <tr>
+          <td>Post-event, VIX falling</td>
+          <td class="val-green">CVD higher low vs price lower low</td>
+          <td class="val-green">Vanna rally — Setup 3, long</td>
+        </tr>
+        <tr>
+          <td>0DTE afternoon, −CHEX</td>
+          <td class="val-green">CVD confirming upward drift</td>
+          <td class="val-green">Charm drift — Setup 4, long</td>
+        </tr>
+        <tr>
+          <td>VIX > 3pt intraday move</td>
+          <td>Any</td>
+          <td class="val-amber">Kill switch — GEX suspended</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<script>
+function scrollTo(id) {
+  document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+  document.querySelectorAll('.nav-pill').forEach(p => p.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+function toggle(box) {
+  box.classList.toggle('checked');
+  const label = box.nextElementSibling;
+  label.classList.toggle('checked');
+}
+
+function toggleSetup(header) {
+  const body = header.nextElementSibling;
+  const toggle = header.querySelector('.setup-toggle');
+  body.classList.toggle('open');
+  toggle.classList.toggle('open');
+}
+
+let scoreTotal = 0;
+
+function toggleScore(item) {
+  item.classList.toggle('active');
+  const pts = parseInt(item.getAttribute('data-pts'));
+  if (item.classList.contains('active')) {
+    item.querySelector('.score-toggle').textContent = '✓';
+    scoreTotal += pts;
+  } else {
+    item.querySelector('.score-toggle').textContent = '✓';
+    scoreTotal -= pts;
+  }
+  updateScore();
+}
+
+function updateScore() {
+  const el = document.getElementById('score-num');
+  const verdict = document.getElementById('score-verdict');
+  el.textContent = scoreTotal;
+
+  if (scoreTotal <= 0) {
+    el.style.color = 'var(--text2)';
+    verdict.textContent = '— check factors to score —';
+    verdict.className = 'score-verdict';
+  } else if (scoreTotal <= 4) {
+    el.style.color = 'var(--red)';
+    verdict.textContent = 'Skip — no setup present';
+    verdict.className = 'score-verdict verdict-skip';
+  } else if (scoreTotal <= 7) {
+    el.style.color = 'var(--amber)';
+    verdict.textContent = 'Caution — 50% size only';
+    verdict.className = 'score-verdict verdict-caution';
+  } else if (scoreTotal <= 11) {
+    el.style.color = 'var(--green)';
+    verdict.textContent = 'Good setup — trade at full size';
+    verdict.className = 'score-verdict verdict-trade';
+  } else {
+    el.style.color = 'var(--purple)';
+    verdict.textContent = 'Absolute confluence — max size';
+    verdict.className = 'score-verdict verdict-trade';
+  }
+}
+
+function resetScore() {
+  scoreTotal = 0;
+  document.querySelectorAll('.score-item').forEach(i => i.classList.remove('active'));
+  updateScore();
+}
+
+// Highlight nav on scroll
+window.addEventListener('scroll', () => {
+  const sections = ['premarket','regime','setups','execution','score','kills'];
+  const pills = document.querySelectorAll('.nav-pill');
+  let current = 0;
+  sections.forEach((id, i) => {
+    const el = document.getElementById(id);
+    if (el && el.getBoundingClientRect().top < 120) current = i;
+  });
+  pills.forEach((p, i) => p.classList.toggle('active', i === current));
+});
+</script>
+</body>
+</html>
